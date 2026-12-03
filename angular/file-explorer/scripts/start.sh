@@ -57,6 +57,7 @@ set_default_env_variable "APROC_CATALOG" "catalog"
 set_default_env_variable "APROC_COLLECTION" "digitalearth.africa"
 set_default_env_variable "AIRS_SERVER_URL" "https://localhost:81/airs"
 set_default_env_variable "AIRS_COLLECTION" "digitalearth.africa"
+set_default_env_variable NGINX_WORKER_PROCESSES "auto"
 
 
 
@@ -124,4 +125,4 @@ NGINX_SUBST=$(printf '$%s ' $NGINX_VARS)
 envsubst "$NGINX_SUBST" < /etc/nginx/conf.d/default.conf > /etc/nginx/conf.d/default.conf.tmp
 cat /etc/nginx/conf.d/default.conf.tmp > /etc/nginx/conf.d/default.conf
 
-nginx -g "daemon off;"
+nginx -g "worker_processes ${NGINX_WORKER_PROCESSES}; daemon off;"
