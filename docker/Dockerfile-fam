@@ -1,4 +1,20 @@
 ARG AIAS_DOCKER_BASE_IMAGE="python:3.14-alpine3.24"
+
+# ---------- Stage 1 : build ----------
+FROM $AIAS_DOCKER_BASE_IMAGE AS builder
+
+RUN apk update && apk add --no-cache --upgrade libexpat curl gcc python3-dev musl-dev \
+                      linux-headers libcrypto3 libssl3 libuuid busybox busybox-binsh ssl_client
+
+WORKDIR /app
+
+COPY ./python/requirements.aias.services.txt /app/
+COPY ./python/aias_common/requirements.aias_common.txt /app/
+COPY ./python/fam/requirements.fam.txt /app/
+# Installation as root to /install (copied to /usr/local on runtime)
+RUN pip install --no-cache-dir --prefix=/install -r requirements.fam.txt
+
+# ---------- Stage 2 : runtime ----------
 FROM $AIAS_DOCKER_BASE_IMAGE
 
 ARG version="0.0"
@@ -8,7 +24,7 @@ LABEL io.arlas.fam.version=${version}
 LABEL vendor="Gisaïa"
 LABEL description="This container serves ARLAS APROC FAM"
 
-RUN apk update && apk add --no-cache --upgrade libexpat curl gcc python3-dev musl-dev linux-headers libcrypto3 libssl3 libuuid
+RUN apk update && apk add --no-cache --upgrade libexpat curl libcrypto3 libssl3 libuuid busybox busybox-binsh ssl_client
 
 #Clean SBOM pip to fix false positive CVE CVE-2025-47273 about setuptools
 #pip show setuptools → “not found” (because it is not installed via pip).
@@ -16,17 +32,13 @@ RUN apk update && apk add --no-cache --upgrade libexpat curl gcc python3-dev mus
 #SBOM bom.cdx.json → setuptools@70.3.0 (version documented at the time pip was built but not really instaled).
 RUN rm -f /usr/local/lib/python3.14/site-packages/pip/_vendor/bom.cdx.json
 
+# Python dependencies from the builder, located in /usr/local (readable by any UID)
+COPY --from=builder /install /usr/local
+
 RUN addgroup -g 1000 arlasgroup && \
     adduser -D -u 1000 -G arlasgroup arlasuser
 USER 1000
 WORKDIR /app
-
-COPY ./python/requirements.aias.services.txt /app/
-
-COPY ./python/aias_common/requirements.aias_common.txt /app/
-
-COPY ./python/fam/requirements.fam.txt /app/
-RUN pip install --no-cache-dir -r requirements.fam.txt
 
 COPY ./python/aproc /app/aproc
 COPY ./python/extensions /app/extensions
@@ -43,5 +55,5 @@ COPY ./docker/materials/scripts/fam/start.sh /app/
 EXPOSE 8005
 
 ENV APROC_CONFIGURATION_FILE=/app/conf/aproc.yaml
-ENV PYTHONPATH=PYTHONPATH=$PYTHONPATH:/app
+ENV PYTHONPATH=/app
 ENTRYPOINT ["./start.sh"]
