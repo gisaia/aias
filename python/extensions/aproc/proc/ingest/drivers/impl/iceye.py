@@ -36,8 +36,9 @@ class Driver(IngestDriver):
                                     MimeType.GEOTIFF, AssetFormat.geotiff, ResourceType.gridded)
         ImageDriverHelper.add_asset(assets, self.md_path, Role.metadata,
                                     MimeType.XML, AssetFormat.xml, ResourceType.other)
-        ImageDriverHelper.add_asset(assets, self.quicklook_path, Role.overview,
-                                    MimeType.PNG, AssetFormat.png, ResourceType.other, airs__managed=True)
+        if self.quicklook_path:
+            ImageDriverHelper.add_asset(assets, self.quicklook_path, Role.overview,
+                                        MimeType.PNG, AssetFormat.png, ResourceType.other, airs__managed=True)
 
         if self.thumbnail_path:
             ImageDriverHelper.add_asset(assets, self.thumbnail_path, Role.thumbnail,
@@ -46,15 +47,15 @@ class Driver(IngestDriver):
 
     # Implements drivers method
     def fetch_assets(self, url: str, assets: list[Asset]) -> list[Asset]:
-        quicklook = ImageDriverHelper.make_local_preview_asset(self, url, self.quicklook_path, MimeType.PNG, AssetFormat.png)
-        self.quicklook_path = quicklook.href
-        assets.append(quicklook)
-
+        if self.quicklook_path:
+            quicklook = ImageDriverHelper.make_local_preview_asset(self, url, self.quicklook_path, MimeType.PNG, AssetFormat.png)
+            self.quicklook_path = quicklook.href
+            assets.append(quicklook)
         return assets
 
     # Implements drivers method
     def transform_assets(self, url: str, assets: list[Asset]) -> list[Asset]:
-        if self.thumbnail_path is None:
+        if self.thumbnail_path is None and self.quicklook_path:
             thumbnail = ImageDriverHelper.prepare_preview_asset(self, url, Role.thumbnail, MimeType.JPG, AssetFormat.jpg)
             downsample_image(self.quicklook_path, thumbnail.href, Driver.THUMBNAIL_DOWNSAMPLE_FACTOR)
             thumbnail.size = AccessManager.get_size(thumbnail.href)
@@ -140,7 +141,6 @@ class Driver(IngestDriver):
                     self.thumbnail_path = file.path
 
             return self.tif_path is not None \
-                and self.md_path is not None \
-                and self.quicklook_path is not None
+                and self.md_path is not None
 
         return False

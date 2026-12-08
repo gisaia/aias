@@ -108,6 +108,15 @@ drivers:
       build_overview_when_local: true
     priority: 11
   -
+    name: iceye_stac
+    class_name: extensions.aproc.proc.ingest.drivers.impl.iceye_stac
+    assets_dir: /tmp/aproc/iceye_stac
+    configuration:
+      tmp_directory: $TMP_FOLDER|/tmp
+      build_overview_when_remote: true
+      build_overview_when_local: true
+    priority: 11
+  -
     name: iceye
     class_name: extensions.aproc.proc.ingest.drivers.impl.iceye
     assets_dir: /tmp/aproc/iceye

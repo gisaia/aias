@@ -1,10 +1,10 @@
 import os
 import unittest
 from test.aproc_ingest_tests import (AST, CAPELLA1, CAPELLA2, CAPELLA3, CSK,
-                                     CSK2, ICEYE, JP2000, OSK, OSK_STAC,
-                                     RADARSAT2, SENTINEL1_GRDH, SENTINEL1_SLC,
-                                     TERRASARX, TERRASARX_PAZ, TIF, UMBRA_STAC,
-                                     IngestTests)
+                                     CSK2, ICEYE, ICEYE_STAC, ICEYE_STAC_GRD_ONLY, JP2000, OSK,
+                                     OSK_STAC, RADARSAT2, SENTINEL1_GRDH,
+                                     SENTINEL1_SLC, TERRASARX, TERRASARX_PAZ,
+                                     TIF, UMBRA_STAC, IngestTests)
 from test.utils import CATALOG, COLLECTION
 
 from airs.core.models.model import AssetFormat, Role
@@ -66,6 +66,34 @@ class Tests(IngestTests):
 
     def test_async_ingest_iceye(self):  # Driver ICEYE
         url = os.path.join(ROOT, ICEYE)
+        self.async_ingest(url, [Role.thumbnail.value, Role.overview.value, Role.data.value, Role.metadata.value, Role.airs_item.value], enrichments=[AssetFormat.cog.value, AssetFormat.overview_cog.value])
+
+    def test_async_ingest_iceye_no_preview(self):  # Driver ICEYE
+        url = os.path.join(ROOT, ICEYE + "-no-preview")
+        self.async_ingest(url, [Role.data.value, Role.metadata.value, Role.airs_item.value], enrichments=[AssetFormat.cog.value, AssetFormat.overview_cog.value])
+
+    def test_async_ingest_iceye_stac(self):  # Driver ICEYE STAC
+        url = os.path.join(ROOT, ICEYE_STAC)
+        self.async_ingest(
+            url,
+            [
+                Role.thumbnail.value,
+                Role.overview.value,
+                Role.data.value,
+                Role.metadata.value,
+                "csi",
+                "slc",
+                "vid",
+                "slc_metadata",
+                "vid_metadata",
+                "scene_metadata",
+                Role.airs_item.value,
+            ],
+            enrichments=[AssetFormat.cog.value, AssetFormat.overview_cog.value],
+        )
+
+    def test_async_ingest_iceye_stac_grd(self):  # Driver ICEYE STAC
+        url = os.path.join(ROOT, ICEYE_STAC_GRD_ONLY)
         self.async_ingest(url, [Role.thumbnail.value, Role.overview.value, Role.data.value, Role.metadata.value, Role.airs_item.value], enrichments=[AssetFormat.cog.value, AssetFormat.overview_cog.value])
 
     def test_async_ingest_radarsat2(self):  # Driver RADARSAT 2
