@@ -9,7 +9,7 @@ from extensions.aproc.proc.ingest.drivers.impl.image_driver_helper import \
     ImageDriverHelper
 from extensions.aproc.proc.ingest.drivers.impl.utils import (
     downsample_image, find_or_none, get_epsg_from_gdal_info_gcps,
-    get_geom_bbox_centroid_from_corners)
+    get_geom_bbox_centroid_from_corners, raster_to_jpg)
 from extensions.aproc.proc.ingest.drivers.ingest_driver import IngestDriver
 
 
@@ -55,7 +55,21 @@ class Driver(IngestDriver):
 
     # Implements drivers method
     def transform_assets(self, url: str, assets: list[Asset]) -> list[Asset]:
-        if self.thumbnail_path is None and self.quicklook_path:
+        if self.quicklook_path is None and IngestDriver.must_build_preview(Driver.configuration, self.tif_path, local_remote_both="both"):
+            Driver.LOGGER.debug(f"Building overview from {self.tif_path} for {url}")
+            quicklook = ImageDriverHelper.prepare_preview_asset(self, url, Role.overview, MimeType.JPG, AssetFormat.jpg)
+            raster_to_jpg(
+                self.tif_path,
+                Driver.OVERVIEW_SIZE,
+                Driver.OVERVIEW_SIZE,
+                output_path=quicklook.href,
+                stretch=Driver.configuration.get("overview_stretch", True),
+            )
+            quicklook.size = AccessManager.get_size(quicklook.href)
+            self.quicklook_path = quicklook.href
+            assets.append(quicklook)
+
+        if self.thumbnail_path is None and self.quicklook_path is not None:
             thumbnail = ImageDriverHelper.prepare_preview_asset(self, url, Role.thumbnail, MimeType.JPG, AssetFormat.jpg)
             downsample_image(self.quicklook_path, thumbnail.href, Driver.THUMBNAIL_DOWNSAMPLE_FACTOR)
             thumbnail.size = AccessManager.get_size(thumbnail.href)

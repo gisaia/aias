@@ -70,7 +70,7 @@ class Tests(IngestTests):
 
     def test_async_ingest_iceye_no_preview(self):  # Driver ICEYE
         url = os.path.join(ROOT, ICEYE + "-no-preview")
-        self.async_ingest(url, [Role.data.value, Role.metadata.value, Role.airs_item.value], enrichments=[AssetFormat.cog.value, AssetFormat.overview_cog.value])
+        self.async_ingest(url, [Role.thumbnail.value, Role.overview.value, Role.data.value, Role.metadata.value, Role.airs_item.value], enrichments=[AssetFormat.cog.value, AssetFormat.overview_cog.value])
 
     def test_async_ingest_iceye_stac(self):  # Driver ICEYE STAC
         url = os.path.join(ROOT, ICEYE_STAC)
