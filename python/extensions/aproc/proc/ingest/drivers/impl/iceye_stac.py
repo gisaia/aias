@@ -99,9 +99,10 @@ class Driver(IngestDriver):
         if self.quicklook_path is None:
             source_tif = None
             stretch = False
+            # if qlk_tif_path exists, use it to build the quicklook in jpg
             if self.qlk_tif_path:
                 source_tif = self.qlk_tif_path
-                stretch = Driver.configuration.get("qlk_overview_stretch", False)
+                stretch = False
             elif IngestDriver.must_build_preview(Driver.configuration, self.tif_path, local_remote_both="both"):
                 source_tif = self.tif_path
                 stretch = Driver.configuration.get("overview_stretch", True)
