@@ -102,7 +102,6 @@ class Driver(IngestDriver):
             # if qlk_tif_path exists, use it to build the quicklook in jpg
             if self.qlk_tif_path:
                 source_tif = self.qlk_tif_path
-                stretch = False
             elif IngestDriver.must_build_preview(Driver.configuration, self.tif_path, local_remote_both="both"):
                 source_tif = self.tif_path
                 stretch = Driver.configuration.get("overview_stretch", True)
@@ -159,14 +158,6 @@ class Driver(IngestDriver):
 
     def build_core_item(self, url: str, assets: list[Asset], metadata: dict[str, Any]) -> Item:
         geometry = metadata["geometry"]
-        if geometry.get("type") == "Polygon" and geometry.get("coordinates"):
-            geometry = {
-                **geometry,
-                "coordinates": [
-                    [coords[:2] for coords in ring]
-                    for ring in geometry["coordinates"]
-                ],
-            }
 
         bbox = metadata.get("bbox")
         if not bbox and geometry.get("coordinates"):
@@ -267,7 +258,6 @@ class Driver(IngestDriver):
 
         item.properties.acq__acquisition_mode = props.get("iceye:processing_mode")
         item.properties.acq__acquisition_orbit_direction = props.get("sat:orbit_state")
-        item.properties.sat__orbit_state = props.get("sat:orbit_state")
 
         created = props.get("created")
         if created:
