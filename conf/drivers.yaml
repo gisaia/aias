@@ -97,7 +97,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 10
+    priority: 11
   -
     name: bsg
     class_name: extensions.aproc.proc.ingest.drivers.impl.bsg
@@ -106,7 +106,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 11
+    priority: 12
   -
     name: iceye_stac
     class_name: extensions.aproc.proc.ingest.drivers.impl.iceye_stac
@@ -115,7 +115,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 11
+    priority: 13
   -
     name: iceye
     class_name: extensions.aproc.proc.ingest.drivers.impl.iceye
@@ -124,7 +124,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 12
+    priority: 14
 
   -
     name: sentinel2
@@ -136,7 +136,7 @@ drivers:
       build_overview_when_local: true
       overview_size: 2048
       thumbnail_size: 256
-    priority: 13
+    priority: 15
 
   -
     name: radarsat2
@@ -146,7 +146,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 14
+    priority: 16
 
   -
     name: skysat
@@ -158,7 +158,7 @@ drivers:
       build_overview_when_local: true
       overview_size: 2048
       thumbnail_size: 256
-    priority: 15
+    priority: 17
 
   -
     name: axelspace
@@ -168,7 +168,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 16
+    priority: 18
 
   -
     name: geosat
@@ -178,7 +178,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 17
+    priority: 19
 
   -
     name: wyvern
@@ -188,7 +188,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 18
+    priority: 20
 
   - name: landsat
     class_name: extensions.aproc.proc.ingest.drivers.impl.landsat
@@ -197,7 +197,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 19
+    priority: 21
 
   - name: satellogic
     class_name: extensions.aproc.proc.ingest.drivers.impl.satellogic
@@ -208,7 +208,7 @@ drivers:
       build_overview_when_local: true
       overview_size: 2048
       thumbnail_size: 256
-    priority: 20
+    priority: 22
 
   - name: capella
     class_name: extensions.aproc.proc.ingest.drivers.impl.capella
@@ -219,7 +219,7 @@ drivers:
       build_overview_when_local: true
       overview_size: 2048
       thumbnail_size: 256
-    priority: 21
+    priority: 23
 
   - name: superview
     class_name: extensions.aproc.proc.ingest.drivers.impl.superview
@@ -228,7 +228,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 22
+    priority: 24
 
   - name: opencosmos
     class_name: extensions.aproc.proc.ingest.drivers.impl.opencosmos
@@ -238,7 +238,7 @@ drivers:
       build_overview_when_remote: true
       build_overview_when_local: true
       product_types: ["platero", "hammer"]
-    priority: 23
+    priority: 25
 
   - name: saocom
     class_name: extensions.aproc.proc.ingest.drivers.impl.saocom
@@ -247,7 +247,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 24
+    priority: 26
 
   - name: osk_stac
     class_name: extensions.aproc.proc.ingest.drivers.impl.osk_stac
@@ -256,7 +256,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 25
+    priority: 27
 
   - name: osk
     class_name: extensions.aproc.proc.ingest.drivers.impl.osk
@@ -265,7 +265,7 @@ drivers:
       tmp_directory: $TMP_FOLDER|/tmp
       build_overview_when_remote: true
       build_overview_when_local: true
-    priority: 26
+    priority: 28
 
   -
     name: tiff
