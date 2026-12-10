@@ -45,6 +45,7 @@ The following drivers are available in the `extensions` directory:
 - geoeye
 - geosat
 - iceye
+- iceye_stac
 - jpeg2000
 - landsat
 - opencosmos

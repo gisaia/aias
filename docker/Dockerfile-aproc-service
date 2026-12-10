@@ -8,9 +8,8 @@ LABEL io.arlas.aproc-service.version=${version}
 LABEL vendor="Gisaïa"
 LABEL description="This container serves ARLAS APROC Service"
 
-RUN apk update \
-    && apk add --no-cache python3 py3-pip \
-    && apk add --no-cache --upgrade libexpat curl gcc python3-dev musl-dev linux-headers libcrypto3 libssl3 libuuid
+RUN apk --no-cache upgrade \
+    && apk add --no-cache python3 py3-pip libexpat curl gcc python3-dev musl-dev linux-headers
 
 #Clean SBOM pip to fix false positive CVE CVE-2025-47273 about setuptools
 #pip show setuptools → “not found” (because it is not installed via pip).
