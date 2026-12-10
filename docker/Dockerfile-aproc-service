@@ -1,4 +1,24 @@
 ARG AIAS_DOCKER_BASE_IMAGE="python:3.14-alpine3.24"
+
+# ---------- Stage 1 : build ----------
+FROM $AIAS_DOCKER_BASE_IMAGE AS builder
+
+RUN apk update \
+    && apk add --no-cache python3 py3-pip \
+    && apk add --no-cache --upgrade libexpat curl gcc python3-dev \
+           musl-dev linux-headers libcrypto3 libssl3 libuuid busybox busybox-binsh ssl_client
+
+WORKDIR /app
+
+RUN python -m venv --system-site-packages aproc
+COPY ./python/requirements.aias.services.txt /app/
+COPY ./python/aias_common/requirements.aias_common.txt /app/
+COPY ./python/aproc/requirements.aproc.txt /app/
+RUN aproc/bin/pip install --no-cache-dir -r requirements.aproc.txt
+#Clean SBOM pip to fix false positive CVE CVE-2025-47273 about setuptools
+RUN rm -f /app/aproc/lib/python3.14/site-packages/pip/_vendor/bom.cdx.json
+
+# ---------- Stage 2 : runtime ----------
 FROM $AIAS_DOCKER_BASE_IMAGE
 
 ARG version="0.0"
@@ -8,9 +28,7 @@ LABEL io.arlas.aproc-service.version=${version}
 LABEL vendor="Gisaïa"
 LABEL description="This container serves ARLAS APROC Service"
 
-RUN apk update \
-    && apk add --no-cache python3 py3-pip \
-    && apk add --no-cache --upgrade libexpat curl gcc python3-dev musl-dev linux-headers libcrypto3 libssl3 libuuid
+RUN apk update && apk add --no-cache --upgrade libexpat curl libcrypto3 libssl3 libuuid busybox busybox-binsh ssl_client
 
 #Clean SBOM pip to fix false positive CVE CVE-2025-47273 about setuptools
 #pip show setuptools → “not found” (because it is not installed via pip).
@@ -24,16 +42,8 @@ RUN addgroup -g 1000 arlasgroup && \
 USER 1000
 WORKDIR /app
 
-RUN python -m venv --system-site-packages aproc
-
-COPY ./python/requirements.aias.services.txt /app/
-
-COPY ./python/aias_common/requirements.aias_common.txt /app/
-
-COPY ./python/aproc/requirements.aproc.txt /app/
-RUN aproc/bin/pip install --no-cache-dir -r requirements.aproc.txt
-RUN rm -f /app/aproc/lib/python3.14/site-packages/pip/_vendor/bom.cdx.json
-
+# Python dependencies from the builder, located in /app/aproc (readable by any UID)
+COPY --from=builder /app/aproc /app/aproc
 
 COPY ./python/aproc /app/aproc
 COPY ./python/extensions /app/extensions
